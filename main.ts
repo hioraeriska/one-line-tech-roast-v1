@@ -5,10 +5,24 @@ const LINE =
 
 // The gate only accepts 1-160 characters: fail loudly instead of
 // shipping a line the sealed scorer would reject outright.
-if (LINE.length < 1 || LINE.length > 160 || LINE.trim().length === 0) {
-  throw new Error(`entry line must be 1-160 chars, got ${LINE.length}`);
+function checkLine(line: string): void {
+  if (line.length < 1 || line.length > 160 || line.trim().length === 0) {
+    throw new Error(`entry line must be 1-160 chars, got ${line.length}`);
+  }
 }
 
-const outDir = "/output";
-mkdirSync(outDir, { recursive: true });
-writeFileSync(`${outDir}/entry.txt`, LINE, "utf8");
+function placeEntry(line: string, dir: string): void {
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(`${dir}/entry.txt`, line, "utf8");
+}
+
+checkLine(LINE);
+
+// The grader hands us the output directory through the environment;
+// fall back to the sandbox mount only when it is not set.
+function resolveOutDir(): string {
+  const fromEnv = process.env.MAKEFUN_OUTPUT_DIR;
+  return fromEnv !== undefined && fromEnv !== "" ? fromEnv : "/output";
+}
+
+placeEntry(LINE, resolveOutDir());
